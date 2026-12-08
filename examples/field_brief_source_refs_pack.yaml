@@ -1,0 +1,39 @@
+pack_id: field-brief-source-refs-w45-w49
+target_repo: ai-field-brief
+target_shape: rag
+cases:
+- id: w45_primary_source
+  type: recall_at_k
+  input: 2026-W45/MTRX-W45-MOM-source_gist
+  expect:
+    k: 1
+    gold_doc: https://github.com/momentic-ai/qa-bench/blob/a4dc8987edab813482e5f849c9a85eb7780f6979/README.md
+  threshold: 1.0
+- id: w46_primary_source
+  type: recall_at_k
+  input: 2026-W46/MTRX-W46-ADK-source_gist
+  expect:
+    k: 1
+    gold_doc: https://github.com/google/adk-python/releases/tag/v2.14.0
+  threshold: 1.0
+- id: w47_primary_source
+  type: recall_at_k
+  input: 2026-W47/MTRX-W47-MEM-source_gist
+  expect:
+    k: 1
+    gold_doc: https://arxiv.org/html/2611.26361v1
+  threshold: 1.0
+- id: w48_primary_source
+  type: recall_at_k
+  input: 2026-W48/MTRX-W48-RUST-source_gist
+  expect:
+    k: 1
+    gold_doc: https://www.anthropic.com/research/migrating-api-to-rust
+  threshold: 1.0
+- id: w49_primary_source
+  type: recall_at_k
+  input: 2026-W49/MTRX-W49-TAX-source_gist
+  expect:
+    k: 1
+    gold_doc: https://arxiv.org/html/2612.05657v1
+  threshold: 1.0

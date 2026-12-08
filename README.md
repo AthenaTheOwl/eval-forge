@@ -43,6 +43,24 @@ naming which case dropped and by how much.
 
 ## Try it
 
+### Check five published Field Brief source lists
+
+In the first signal of each W45–W49 issue, can a reader still reach the
+original lead source? This pack freezes the ordered source URLs from each
+`source_gist` evidence cell. It uses recall@1 to check the first reference,
+which changes if a downstream export drops a URL or substitutes a different
+source. It makes no claim about the truth of the surrounding prose.
+[Frozen issue inputs](https://github.com/AthenaTheOwl/ai-field-brief/tree/ae9373c9c951a97b03d9dee4bbc2ecdec5b617f3/briefs)
+
+```bash
+python -m eval_forge run examples/field_brief_source_refs_pack.yaml --target examples/field_brief_source_refs --out field-brief-refs.json
+python -m eval_forge gate field-brief-refs.json
+```
+
+All five original primary URLs occupy the first slot. Dropping the W49
+HarnessTax reference from its response in a scratch copy gives four passing
+checks and identifies `w49_primary_source` as the failed case.
+
 ```bash
 python -m eval_forge show
 ```

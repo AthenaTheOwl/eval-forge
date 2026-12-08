@@ -1,0 +1,33 @@
+{
+  "_note": "Ordered source identifiers copied from five published source_gist cells. The retrieved field is the ordered source_refs list, with no search model involved.",
+  "responses": {
+    "2026-W45/MTRX-W45-MOM-source_gist": {
+      "retrieved": [
+        "https://github.com/momentic-ai/qa-bench/blob/a4dc8987edab813482e5f849c9a85eb7780f6979/README.md",
+        "https://github.com/momentic-ai/qa-bench/blob/a4dc8987edab813482e5f849c9a85eb7780f6979/results/2026-11-02.csv",
+        "https://momentic.ai/blog/qa-bench"
+      ]
+    },
+    "2026-W46/MTRX-W46-ADK-source_gist": {
+      "retrieved": [
+        "https://github.com/google/adk-python/releases/tag/v2.14.0",
+        "https://github.com/google/adk-python/blob/v2.14.0/docs/guides/evaluation/eval_config/index.md"
+      ]
+    },
+    "2026-W47/MTRX-W47-MEM-source_gist": {
+      "retrieved": [
+        "https://arxiv.org/html/2611.26361v1"
+      ]
+    },
+    "2026-W48/MTRX-W48-RUST-source_gist": {
+      "retrieved": [
+        "https://www.anthropic.com/research/migrating-api-to-rust"
+      ]
+    },
+    "2026-W49/MTRX-W49-TAX-source_gist": {
+      "retrieved": [
+        "https://arxiv.org/html/2612.05657v1"
+      ]
+    }
+  }
+}

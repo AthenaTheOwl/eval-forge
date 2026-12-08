@@ -36,6 +36,12 @@ build-backend = "hatchling.build"
 [tool.hatch.build.targets.wheel]
 packages = ["eval_forge"]
 
+[tool.hatch.build.targets.wheel.force-include]
+"schemas/eval_pack.schema.json" = "eval_forge/_assets/schemas/eval_pack.schema.json"
+"templates/agent/eval_pack.yaml" = "eval_forge/_assets/templates/agent/eval_pack.yaml"
+"templates/rag/eval_pack.yaml" = "eval_forge/_assets/templates/rag/eval_pack.yaml"
+"reports/run.json" = "eval_forge/_assets/reports/run.json"
+
 [tool.pytest.ini_options]
 testpaths = ["tests"]
 addopts = "-q"

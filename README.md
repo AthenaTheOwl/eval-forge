@@ -64,9 +64,10 @@ score  1.00   passed 5/5
 gate   PASS - merge unblocked
 ```
 
-That reads the committed run report. To produce it from scratch, run a pack against
-a committed deterministic fixture target — the fixture *is* the mocked model call,
-no network, no key — and reproduce `reports/run.json` exactly:
+An installed copy shows the newest JSON report in your working directory's
+`reports/` folder, or the bundled five-case example when no reports exist.
+To reproduce `reports/run.json`, run the pack against the committed fixture
+target. Its fixed responses stand in for model calls, so the run works offline.
 
 ```bash
 uv sync

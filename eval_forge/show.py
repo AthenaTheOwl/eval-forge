@@ -10,12 +10,16 @@ from pathlib import Path
 from typing import Any
 
 from .gate import GateError, gate_report, load_report
-from .pack import REPO_ROOT
+from .pack import ASSET_ROOT, REPO_ROOT
 
-REPORTS_DIR = REPO_ROOT / "reports"
+REPORTS_DIR = ASSET_ROOT / "reports"
 
 
 def latest_report_path(reports_dir: Path | None = None) -> Path | None:
+    if reports_dir is None and ASSET_ROOT != REPO_ROOT:
+        local = latest_report_path(Path("reports"))
+        if local is not None:
+            return local
     reports_dir = reports_dir or REPORTS_DIR
     if not reports_dir.exists():
         return None

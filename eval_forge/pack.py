@@ -13,8 +13,12 @@ from typing import Any
 import jsonschema
 import yaml
 
-REPO_ROOT = Path(__file__).resolve().parent.parent
-SCHEMA_PATH = REPO_ROOT / "schemas" / "eval_pack.schema.json"
+_PACKAGE_DIR = Path(__file__).resolve().parent
+REPO_ROOT = _PACKAGE_DIR.parent
+ASSET_ROOT = _PACKAGE_DIR / "_assets"
+if not ASSET_ROOT.is_dir():
+    ASSET_ROOT = REPO_ROOT
+SCHEMA_PATH = ASSET_ROOT / "schemas" / "eval_pack.schema.json"
 
 CASE_TYPES = (
     "recall_at_k",

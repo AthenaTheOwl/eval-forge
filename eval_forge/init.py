@@ -13,9 +13,9 @@ from typing import Any
 
 import yaml
 
-from .pack import REPO_ROOT, validate_pack
+from .pack import ASSET_ROOT, validate_pack
 
-TEMPLATES_DIR = REPO_ROOT / "templates"
+TEMPLATES_DIR = ASSET_ROOT / "templates"
 
 _PLACEHOLDER = re.compile(r"\{\{\s*([a-zA-Z0-9_]+)\s*\}\}")
 

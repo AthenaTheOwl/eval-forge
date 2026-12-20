@@ -1,0 +1,11 @@
+pack_id: refund-review-contrast
+target_shape: agent
+cases:
+  - id: refund-once
+    type: pair_exact
+    input: eligible-order
+    expect:
+      verdict: approve
+      paired_input: prior-refund-posted
+      paired_verdict: decline
+    threshold: 1

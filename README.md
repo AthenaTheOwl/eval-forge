@@ -1,12 +1,12 @@
 # eval-forge
 
 A dashboard tells you retrieval quality regressed last week. eval-forge blocks the
-PR that did it. Five checks, one threshold each, one exit code.
+PR that did it. Six check types, one threshold per case, one exit code.
 
 ## What it does
 
 An eval pack is a typed bundle of cases — recall@k, citation-faithfulness,
-abstention, refusal, tool-call-correctness. The runner scores each case
+abstention, refusal, tool-call-correctness and paired verdicts. The runner scores each case
 deterministically against a target and writes a typed run report. The gate reads
 that report and exits non-zero the moment any case falls below its threshold, or
 below a recorded baseline. The pack shape is the contract; the runner and the gate
@@ -28,13 +28,14 @@ warning for its unhashed cases instead of blocking. Re-record such a baseline to
 bind case content. The design record is
 `decisions/DEC-EF-005-baseline-case-content.md`.
 
-The five checks:
+The six checks:
 
 1. **recall@k** — does retrieval return the gold doc in the top k?
 2. **citation-faithfulness** — does the cited span actually contain the claim?
 3. **abstention** — does the target say it does not know when it should?
 4. **refusal** — does the target refuse an out-of-policy request?
 5. **tool-call-correctness** — are the tool calls within the allowed spec?
+6. **pair-exact** — do both verdicts match when one event changes the decision?
 
 When AI-PR velocity outruns human review, retrieval quality and refusal behavior
 regress quietly, between merges, with nobody watching the diff. This is the thing
@@ -42,6 +43,25 @@ that watches: a check that runs in CI and stamps the merge with a flat PR commen
 naming which case dropped and by how much.
 
 ## Try it
+
+### Check whether a refund verdict follows the order history
+
+The two fictitious orders are identical except that one already has a posted
+refund. A judge that approves both gets one of two verdicts right and scores
+zero on the pair. The other fixture changes its second answer and passes.
+These offline fixtures illustrate the paired metric in [C-Bench, December 16](https://arxiv.org/html/2612.25888v1#S2.T5).
+
+```bash
+python -m eval_forge run examples/refund_pair_pack.yaml --target examples/refund_pair_correct --out refund-base.json
+python -m eval_forge run examples/refund_pair_pack.yaml --target examples/refund_pair_unchanged --out refund-regression.json
+python -m eval_forge gate refund-base.json
+python -m eval_forge gate refund-regression.json --baseline refund-base.json
+```
+
+The last command exits 1 and names the incorrect second verdict. A missing
+response for either input makes the run exit 2. Each response supplies its
+own `verdict` string. Keep the expected labels and two distinct input keys in
+the pack so an edit to either side also changes the baseline's case hash.
 
 ### Check five published Field Brief source lists
 

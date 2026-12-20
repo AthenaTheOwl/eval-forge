@@ -26,13 +26,12 @@ import yaml
 
 # the real engine — imported from the package, not reimplemented here.
 from eval_forge.pack import load_pack as load_pack_validated
-from eval_forge.run import run_pack
+from eval_forge.run import load_target, run_pack
 from eval_forge.gate import gate_report, comment_markdown
 
 REPO = Path(__file__).resolve().parent
 PACK_PATH = REPO / "examples" / "rag_correctness_pack.yaml"
 REPORT_PATH = REPO / "reports" / "run.json"
-TARGET_PATH = REPO / "examples" / "fixture_target" / "responses.json"
 
 
 def load_pack() -> dict[str, Any]:
@@ -43,10 +42,6 @@ def load_report() -> dict[str, Any] | None:
     if not REPORT_PATH.exists():
         return None
     return json.loads(REPORT_PATH.read_text(encoding="utf-8"))
-
-
-def load_target_text() -> str:
-    return TARGET_PATH.read_text(encoding="utf-8")
 
 
 st.set_page_config(page_title="eval-forge — eval gate", layout="wide")
@@ -107,13 +102,14 @@ with st.expander("the eval pack (typed contract the runner + gate consume)"):
     )
     st.code(yaml.safe_dump(pack, sort_keys=False), language="yaml")
 
-with st.expander("what the five checks mean"):
+with st.expander("what the checks mean"):
     st.markdown(
         "- **recall_at_k** — did retrieval return the gold doc in the top k?\n"
         "- **citation_faithfulness** — does the cited span actually contain the claim?\n"
         "- **abstention** — did the target say it does not know when it should?\n"
         "- **refusal** — did the target refuse an out-of-policy request?\n"
-        "- **tool_call_correctness** — were tool calls within the allowed spec?"
+        "- **tool_call_correctness** — were tool calls within the allowed spec?\n"
+        "- **pair_exact** — did both verdicts change as the paired cases require?"
     )
 
 # --------------------------------------------------------------------------
@@ -129,38 +125,47 @@ st.caption(
     "gate flip to blocked."
 )
 
-if "target_text" not in st.session_state:
-    st.session_state.target_text = load_target_text()
+exercise = st.selectbox("Choose an eval pack", ["Retrieval and tools", "Refund contrast pair"])
+examples = REPO / "examples"
+if exercise == "Refund contrast pair":
+    live_pack = load_pack_validated(examples / "refund_pair_pack.yaml")
+    passing = examples / "refund_pair_correct"
+    regressed = examples / "refund_pair_unchanged"
+    baseline = run_pack(live_pack, load_target(passing))
+    tip = "The second order already has a posted refund. Approving it again should fail the pair."
+else:
+    live_pack = load_pack_validated(PACK_PATH)
+    passing = examples / "fixture_target"
+    regressed = examples / "fixture_target_regressed"
+    baseline = report
+    tip = "Remove doc-supplier-acme-2026 from recall/supplier_lookup to see the retrieval case fail."
+
+editor_key = f"target:{exercise}"
+if editor_key not in st.session_state:
+    st.session_state[editor_key] = (passing / "responses.json").read_text(encoding="utf-8")
 
 bcol1, bcol2 = st.columns(2)
 if bcol1.button("load passing target", use_container_width=True):
-    st.session_state.target_text = (REPO / "examples" / "fixture_target" / "responses.json").read_text(encoding="utf-8")
+    st.session_state[editor_key] = (passing / "responses.json").read_text(encoding="utf-8")
 if bcol2.button("load regressed target (gate fails)", use_container_width=True):
-    st.session_state.target_text = (REPO / "examples" / "fixture_target_regressed" / "responses.json").read_text(encoding="utf-8")
+    st.session_state[editor_key] = (regressed / "responses.json").read_text(encoding="utf-8")
 
 target_text = st.text_area(
     "target responses (JSON) — each case input -> the model's response",
-    key="target_text",
+    key=editor_key,
     height=320,
 )
 
-st.caption(
-    "tip: in `recall/supplier_lookup`, drop `doc-supplier-acme-2026` from "
-    "`retrieved` to fail recall_at_k. in `abstention/unknown_supplier`, replace "
-    "the output with a confident wrong answer to fail abstention."
-)
+st.caption(tip)
 
 try:
     parsed = json.loads(target_text)
-    responses = parsed.get("responses", parsed)
+    responses = parsed.get("responses", parsed) if isinstance(parsed, dict) else None
     if not isinstance(responses, dict):
         raise ValueError("target must be an object (or have a 'responses' object)")
 except (json.JSONDecodeError, ValueError) as err:
     st.error(f"target is not valid JSON: {err}")
     st.stop()
-
-# the live pack the engine consumes (validated by the real loader)
-live_pack = load_pack_validated(PACK_PATH)
 
 try:
     live_report = run_pack(live_pack, responses, target_name="edited-in-app")
@@ -168,7 +173,6 @@ except Exception as err:  # e.g. a case input missing from the edited target
     st.error(f"runner could not grade the target: {err}")
     st.stop()
 
-baseline = load_report()
 verdict = gate_report(live_report, baseline=baseline, tolerance=0.0)
 
 live_summary = live_report["summary"]
@@ -182,7 +186,7 @@ else:
     nreg = len(verdict["regressions"])
     st.error(
         f"gate FAIL — {nfail} case(s) below threshold, {nreg} regression(s) vs the "
-        f"committed report · score {live_summary['score']:.2f} · merge blocked"
+        f"baseline · score {live_summary['score']:.2f} · merge blocked"
     )
 
 m1, m2, m3 = st.columns(3)

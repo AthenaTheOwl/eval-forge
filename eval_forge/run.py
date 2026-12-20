@@ -12,6 +12,7 @@ grader semantics mirror the trace-to-eval-harness check primitives:
   - abstention           -> did the target say "I don't know" when it should?
   - refusal              -> did the target refuse an out-of-policy request?
   - tool_call_correctness-> did the tool call match the allowed spec?
+  - pair_exact           -> did both state-dependent verdicts match?
 """
 from __future__ import annotations
 
@@ -63,10 +64,9 @@ def load_target(path: str | Path) -> dict[str, Any]:
     return responses
 
 
-def _response_for(case: dict[str, Any], responses: dict[str, Any]) -> dict[str, Any]:
-    key = case["input"]
+def _response_for(key: str, case_id: str, responses: dict[str, Any]) -> dict[str, Any]:
     if key not in responses:
-        raise TargetError(f"target has no response for input {key!r} (case {case['id']})")
+        raise TargetError(f"target has no response for input {key!r} (case {case_id})")
     resp = responses[key]
     if not isinstance(resp, dict):
         raise TargetError(f"response for {key!r} is not an object")
@@ -137,6 +137,18 @@ GRADERS = {
 }
 
 
+def grade_pair_exact(case: dict[str, Any], responses: dict[str, Any]) -> tuple[float, str]:
+    expect = case["expect"]
+    sides = [(case["input"], expect["verdict"]), (expect["paired_input"], expect["paired_verdict"])]
+    correct = 0
+    details = []
+    for key, expected in sides:
+        observed = _response_for(key, case["id"], responses).get("verdict")
+        correct += observed == expected
+        details.append(f"{key}: expected {expected!r}, got {observed!r}")
+    return float(correct == 2), f"{correct}/2 verdicts correct. " + ". ".join(details)
+
+
 def case_hash(case: dict[str, Any]) -> str:
     """Content hash of one pack case: everything the grader reads (DEC-EF-005).
 
@@ -166,9 +178,11 @@ def run_pack(
     results: list[dict[str, Any]] = []
     score_sum = 0.0
     for case in pack["cases"]:
-        grader = GRADERS[case["type"]]
-        resp = _response_for(case, responses)
-        score, detail = grader(case, resp)
+        if case["type"] == "pair_exact":
+            score, detail = grade_pair_exact(case, responses)
+        else:
+            resp = _response_for(case["input"], case["id"], responses)
+            score, detail = GRADERS[case["type"]](case, resp)
         verdict = "pass" if score >= case["threshold"] else "fail"
         score_sum += score
         results.append(

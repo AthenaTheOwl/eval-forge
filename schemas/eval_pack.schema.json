@@ -51,7 +51,8 @@
             "citation_faithfulness",
             "abstention",
             "refusal",
-            "tool_call_correctness"
+            "tool_call_correctness",
+            "pair_exact"
           ]
         },
         "input": {
@@ -69,6 +70,21 @@
           "description": "Minimum score (0..1) for this case to pass.",
           "minimum": 0,
           "maximum": 1
+        }
+      },
+      "if": { "properties": { "type": { "const": "pair_exact" } } },
+      "then": {
+        "properties": {
+          "expect": {
+            "required": ["verdict", "paired_input", "paired_verdict"],
+            "additionalProperties": false,
+            "properties": {
+              "verdict": { "type": "string", "minLength": 1 },
+              "paired_input": { "type": "string", "minLength": 1 },
+              "paired_verdict": { "type": "string", "minLength": 1 }
+            }
+          },
+          "threshold": { "exclusiveMinimum": 0 }
         }
       }
     }

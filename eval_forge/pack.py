@@ -26,6 +26,7 @@ CASE_TYPES = (
     "abstention",
     "refusal",
     "tool_call_correctness",
+    "pair_exact",
 )
 
 
@@ -62,6 +63,10 @@ def validate_pack(pack: dict[str, Any]) -> None:
         if cid in seen:
             raise PackError(f"duplicate case id {cid!r}")
         seen.add(cid)
+        if case["type"] == "pair_exact":
+            expect = case["expect"]
+            if case["input"] == expect["paired_input"] or expect["verdict"] == expect["paired_verdict"]:
+                raise PackError(f"contrast pair {cid!r} needs distinct inputs and distinct expected verdicts")
 
 
 def load_pack(path: str | Path) -> dict[str, Any]:

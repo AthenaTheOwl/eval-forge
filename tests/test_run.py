@@ -2,12 +2,18 @@ import json
 from pathlib import Path
 
 import jsonschema
+import pytest
 
+from eval_forge.gate import gate_report
+from eval_forge.pack import PackError, load_pack, validate_pack
 from eval_forge.run import (
     grade_abstention,
     grade_refusal,
     grade_tool_call_correctness,
+    load_target,
     run,
+    run_pack,
+    TargetError,
 )
 
 REPO = Path(__file__).resolve().parent.parent
@@ -17,6 +23,28 @@ REGRESSED = REPO / "examples" / "fixture_target_regressed"
 REPORT_SCHEMA = json.loads(
     (REPO / "schemas" / "run_report.schema.json").read_text(encoding="utf-8")
 )
+
+
+def test_contrast_pair_gates_on_both_inputs():
+    pack = load_pack(REPO / "examples/refund_pair_pack.yaml")
+    correct = load_target(REPO / "examples/refund_pair_correct")
+    same_verdict = load_target(REPO / "examples/refund_pair_unchanged")
+    baseline = run_pack(pack, correct)
+    failed = run_pack(pack, same_verdict)
+    assert gate_report(baseline)["passed"]
+    assert failed["results"][0]["score"] == 0
+    assert "1/2 verdicts correct" in failed["results"][0]["detail"]
+    assert gate_report(failed, baseline=baseline)["regressions"][0]["delta"] == -1
+    with pytest.raises(TargetError, match="prior-refund-posted"):
+        run_pack(pack, {"eligible-order": {"verdict": "approve"}})
+
+
+@pytest.mark.parametrize("field,value", [("paired_input", "eligible-order"), ("paired_verdict", "approve")])
+def test_pair_requires_a_distinct_input_and_expected_change(field, value):
+    pack = load_pack(REPO / "examples/refund_pair_pack.yaml")
+    pack["cases"][0]["expect"][field] = value
+    with pytest.raises(PackError, match="distinct"):
+        validate_pack(pack)
 
 
 def test_run_against_healthy_fixture_passes_all():

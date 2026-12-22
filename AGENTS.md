@@ -1,4 +1,4 @@
-# AGENTS.md — eval-forge
+# AGENTS.md: eval-forge
 
 Operating contract for AI agents working in this repo. Conventions
 match the rest of the AthenaTheOwl portfolio.
@@ -48,8 +48,8 @@ python -m uv run python scripts/validate_data_conformance.py
 The following gates are planned but unbuilt. They MUST NOT be listed as
 runnable commands until they exist in this repo.
 
-- `scripts/voice_lint.py` — named in spec 0001, not yet written.
-- `scripts/validate_schemas.py` — named in spec 0001, not yet written.
+- `scripts/voice_lint.py`: named in spec 0001, not yet written.
+- `scripts/validate_schemas.py`: named in spec 0001, not yet written.
   `validate_data_conformance.py` already validates every committed data
   file against its schema, including `examples/harvested_envs.yaml`.
 - The dogfood gate, `python -m eval_forge run evals/ --fail-on-regression`,

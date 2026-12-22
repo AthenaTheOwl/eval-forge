@@ -1,4 +1,4 @@
-# Acceptance — v0 Foundation
+# Acceptance: v0 Foundation
 
 "v0 done" means the CLI generates a pack from a template plus
 customer config, runs it against a fixture RAG repo, emits a typed
@@ -40,10 +40,10 @@ against the synthetic-regression baseline in
 ## Artifacts that must exist
 
 - `templates/rag/eval_pack.yaml` and `templates/agent/eval_pack.yaml`.
-- `evals/eval-forge.yaml` — dogfood pack.
+- `evals/eval-forge.yaml`: dogfood pack.
 - `tests/fixtures/customer_config.yaml` plus
   `tests/fixtures/customer_repo/`.
-- `reports/comment.md` — example PR-comment markdown.
+- `reports/comment.md`: example PR-comment markdown.
 - `decisions/DEC-EF-001-customer-ci-not-hosted-runner.md`.
 
 ## Out of scope for v0

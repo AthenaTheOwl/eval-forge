@@ -1,4 +1,4 @@
-# DEC-EF-005 — bind baseline coverage to case content
+# DEC-EF-005: bind baseline coverage to case content
 
 ## Status
 

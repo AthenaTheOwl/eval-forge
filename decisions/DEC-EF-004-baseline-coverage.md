@@ -1,4 +1,4 @@
-# DEC-EF-004 — missing baseline cases block the gate
+# DEC-EF-004: missing baseline cases block the gate
 
 ## Status
 

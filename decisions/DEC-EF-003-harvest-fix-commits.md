@@ -1,4 +1,4 @@
-# DEC-EF-003 — harvest environments from fix commits
+# DEC-EF-003: harvest environments from fix commits
 
 ## Status
 

@@ -43,7 +43,7 @@ The `init` subcommand is intentionally limited to template-plus-
 config merging. No LLM. No discovery. The customer config file is
 the operator's responsibility; the CLI's job is to stitch.
 
-The dogfood pack `evals/eval-forge.yaml` does not land yet — it
+The dogfood pack `evals/eval-forge.yaml` does not land yet. It
 arrives in PR 0003 with the runner. v0 of the schema lands here so
 PR 0003 has a typed shape to write into.
 

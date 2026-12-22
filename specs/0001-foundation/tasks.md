@@ -1,6 +1,6 @@
-# Tasks — Foundation
+# Tasks: Foundation
 
-## PR 0002 — pack schema, RAG template, CLI skeleton
+## PR 0002: pack schema, RAG template, CLI skeleton
 
 - [ ] Write `schemas/eval_pack.schema.json` matching R-EF-001 and
       R-EF-003.
@@ -15,18 +15,18 @@
 - [ ] Write `tests/test_init_rag.py` against a fixture customer
       config.
 
-## PR 0003 — runner, gate, and dogfood pack
+## PR 0003: runner, gate, and dogfood pack
 
 - [ ] Implement `src/eval_forge/run.py` (imports from
       trace-to-eval-harness; emits typed report).
 - [ ] Implement `src/eval_forge/gate.py` (baseline diff + PR comment
       markdown).
 - [ ] Author `templates/agent/eval_pack.yaml`.
-- [ ] Author `evals/eval-forge.yaml` — this repo's own dogfood pack.
+- [ ] Author `evals/eval-forge.yaml`: this repo's own dogfood pack.
 - [ ] Wire CI to run `eval_forge run evals/ --fail-on-regression`.
 - [ ] Write `tests/test_gate_regression_detection.py`.
 
-## PR 0004 — GitHub App skeleton
+## PR 0004: GitHub App skeleton
 
 - [ ] Author `app/webhook.py` accepting `pull_request` events.
 - [ ] Author `app/manifest.yaml` for App installation.

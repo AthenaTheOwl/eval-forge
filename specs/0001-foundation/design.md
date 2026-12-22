@@ -1,4 +1,4 @@
-# Design — Foundation
+# Design: Foundation
 
 ## Shape
 
@@ -98,7 +98,7 @@ customer config.
 The App is a thin Python webhook handler. It clones the head ref,
 runs `eval_forge run` inside the customer's CI image, posts a
 markdown comment with the report, and sets the check status. The
-App holds no customer data — runs happen inside customer CI.
+App holds no customer data: runs happen inside customer CI.
 
 ## Dependencies
 

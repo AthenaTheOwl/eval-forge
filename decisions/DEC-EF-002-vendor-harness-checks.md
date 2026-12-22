@@ -1,4 +1,4 @@
-# DEC-EF-002 — vendor the harness check semantics in v0.1
+# DEC-EF-002: vendor the harness check semantics in v0.1
 
 ## Status
 
@@ -14,8 +14,8 @@ and a deployable Streamlit Community Cloud build resolves dependencies from
 
 ## Decision
 
-v0.1 vendors the check semantics — contains / refusal / citation-span /
-abstention, plus recall@k and tool-call-correctness — directly in
+v0.1 vendors the check semantics (contains / refusal / citation-span /
+abstention, plus recall@k and tool-call-correctness) directly in
 `eval_forge/run.py` rather than importing the harness package. The grader
 functions mirror the harness's `runner.py` check behavior.
 

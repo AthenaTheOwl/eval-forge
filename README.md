@@ -5,7 +5,7 @@ PR that did it. Six check types, one threshold per case, one exit code.
 
 ## What it does
 
-An eval pack is a typed bundle of cases — recall@k, citation-faithfulness,
+An eval pack is a typed bundle of cases: recall@k, citation-faithfulness,
 abstention, refusal, tool-call-correctness and paired verdicts. The runner scores each case
 deterministically against a target and writes a typed run report. The gate reads
 that report and exits non-zero the moment any case falls below its threshold, or
@@ -30,12 +30,12 @@ bind case content. The design record is
 
 The six checks:
 
-1. **recall@k** — does retrieval return the gold doc in the top k?
-2. **citation-faithfulness** — does the cited span actually contain the claim?
-3. **abstention** — does the target say it does not know when it should?
-4. **refusal** — does the target refuse an out-of-policy request?
-5. **tool-call-correctness** — are the tool calls within the allowed spec?
-6. **pair-exact** — do both verdicts match when one event changes the decision?
+1. **recall@k**: does retrieval return the gold doc in the top k?
+2. **citation-faithfulness**: does the cited span actually contain the claim?
+3. **abstention**: does the target say it does not know when it should?
+4. **refusal**: does the target refuse an out-of-policy request?
+5. **tool-call-correctness**: are the tool calls within the allowed spec?
+6. **pair-exact**: do both verdicts match when one event changes the decision?
 
 When AI-PR velocity outruns human review, retrieval quality and refusal behavior
 regress quietly, between merges, with nobody watching the diff. This is the thing
@@ -200,13 +200,13 @@ branch `main`, main file `streamlit_app.py`. It reads `reports/run.json` and
 ## How it connects
 
 - [trace-to-eval-harness](https://github.com/AthenaTheOwl/trace-to-eval-harness)
-  ships the deterministic check primitives — contains, refusal, citation-span,
+  ships the deterministic check primitives: contains, refusal, citation-span,
   abstention. It is the harness; eval-forge is the gate over it. v0.1 vendors the
   same check semantics so the package stands alone and deploys with nothing left to
   resolve; the lineage is recorded in `pyproject.toml` and
   `decisions/DEC-EF-002-vendor-harness-checks.md`.
 - [trace-to-eval-cli](https://github.com/AthenaTheOwl/trace-to-eval-cli) is the
-  ingest layer upstream — it turns framework traces into the eval cases a pack would
+  ingest layer upstream: it turns framework traces into the eval cases a pack would
   run. eval-forge reads the same case-type vocabulary on the other end.
 - The GitHub App glue (deferred past v0.1) calls the same CLI under the hood, posts
   `reports/comment.md` verbatim as a PR comment, and sets the check status.
